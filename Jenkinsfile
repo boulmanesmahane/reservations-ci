@@ -4,6 +4,10 @@ pipeline {
     options {
         skipDefaultCheckout()
     }
+    tools {                      
+        maven 'Maven'            
+    }                            
+
 
     stages {
         stage('Checkout') {
@@ -14,6 +18,7 @@ pipeline {
 
         stage('Vérification Maven') {
             steps {
+                bat 'mvn -v' 
                 bat 'mvn -B clean verify'
             }
         }
