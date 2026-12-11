@@ -19,6 +19,12 @@ pipeline {
         stage('Vérification Maven') {
             steps {
                 bat 'mvn -B clean verify'
+                recordCoverage(
+                    tools: [[
+                        parser: 'JACOCO',
+                        pattern: 'target/site/jacoco/jacoco.xml'
+                    ]]
+                )
             }
             post {
                 always {
