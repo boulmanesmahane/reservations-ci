@@ -1,34 +1,32 @@
 pipeline {
-    agent any
-
-    tools {
-        maven 'Maven'
-    }
-
-    options {
-        skipDefaultCheckout()
-    }
-
+    agent none
+    options { skipDefaultCheckout() }
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
-        stage('Vérification Maven') {
-            steps {
-                bat 'mvn -B clean verify'
-                recordCoverage(
-                    tools: [[
-                        parser: 'JACOCO',
-                        pattern: 'target/site/jacoco/jacoco.xml'
-                    ]]
-                )
-            }
-            post {
-                always {
-                    junit 'target/surefire-reports/TEST-*.xml'
+        stage('Tests multi-JDK') {
+            parallel {
+                stage('JDK 17') {
+                    agent { docker { image 'maven:3.9-eclipse-temurin-17' } }
+                    steps {
+                        ws('ws-jdk17') {
+                            checkout scm
+                            sh 'java -version'
+                            sh 'mvn -version'
+                            sh 'mvn -B clean verify'
+                            junit 'target/surefire-reports/TEST-*.xml'
+                        }
+                    }
+                }
+                stage('JDK 21') {
+                    agent { docker { image 'maven:3.9-eclipse-temurin-21' } }
+                    steps {
+                        ws('ws-jdk21') {
+                            checkout scm
+                            sh 'java -version'
+                            sh 'mvn -version'
+                            sh 'mvn -B clean verify'
+                            junit 'target/surefire-reports/TEST-*.xml'
+                        }
+                    }
                 }
             }
         }
