@@ -1,28 +1,54 @@
 pipeline {
-    agent none
+    agent any
     options { skipDefaultCheckout() }
+    environment { PORT = '9090' }
+
+    
     stages {
-        stage('Tests multi-JDK') {
-            parallel {
-                stage('JDK 17') {
-                    agent any
-                    steps {
-                        ws('ws-jdk17') {
-                            checkout scm
-                            bat 'docker run --rm -v "%WORKSPACE%:/app" -w /app maven:3.9-eclipse-temurin-17 sh -c "java -version 2>&1 && mvn -version && mvn -B clean verify"'
-                            junit 'target/surefire-reports/TEST-*.xml'
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+        stage('Build et tests') {
+            steps { bat 'mvn -B clean verify' }
+            post { always { junit 'target/surefire-reports/TEST-*.xml' } }
+        }
+        stage('Archivage') {
+            steps {
+                archiveArtifacts artifacts: 'target/reservations-1.0.0.jar', fingerprint: true
+                powershell 'Get-FileHash target\\reservations-1.0.0.jar -Algorithm SHA256 | Format-List'
+                stash name: 'jar', includes: 'target/reservations-1.0.0.jar'
+            }
+        }
+        stage('Approbation') {
+            when { branch 'main'; beforeInput true }
+            options { timeout(time: 5, unit: 'MINUTES') }
+            input { message 'Promouvoir le JAR validé ?'; ok 'Approuver' }
+            steps { echo 'Promotion approuvée' }
+        }
+        stage('Démarrage et vérification') {
+            when { branch 'main' }
+            steps {
+                ws('ws-promotion') {
+                    unstash 'jar'
+                    powershell '''
+                    $jar = "target\\reservations-1.0.0.jar"
+                    Write-Output ("SHA-256 : " + (Get-FileHash $jar -Algorithm SHA256).Hash)
+                    $p = Start-Process java -ArgumentList "-jar", $jar, $env:PORT -PassThru -WindowStyle Hidden
+                    try {
+                        $ok = $false
+                        for ($i = 1; $i -le 10; $i++) {
+                            Start-Sleep -Seconds 2
+                            try {
+                                $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$env:PORT/health"
+                                if ($r.StatusCode -eq 200 -and $r.Content.Trim() -eq "ok") { $ok = $true; break }
+                            } catch { Write-Output "Tentative $i : service pas prêt" }
                         }
+                        if (-not $ok) { throw "Le service ne répond pas correctement" }
+                        Write-Output "Health OK : 200 et ok"
+                    } finally {
+                        Stop-Process -Id $p.Id -Force
                     }
-                }
-                stage('JDK 21') {
-                    agent any
-                    steps {
-                        ws('ws-jdk21') {
-                            checkout scm
-                            bat 'docker run --rm -v "%WORKSPACE%:/app" -w /app maven:3.9-eclipse-temurin-21 sh -c "java -version 2>&1 && mvn -version && mvn -B clean verify"'
-                            junit 'target/surefire-reports/TEST-*.xml'
-                        }
-                    }
+                    '''
                 }
             }
         }

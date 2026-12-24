@@ -76,6 +76,7 @@ class ServiceReservationsTest {
     assertEquals("CAM-01", resultat.get(0).materiel());
     }
    @Test
+    // Test that fonctionne
    void listerParMaterielRetourneUneListeVideSiAucuneReservation() {
     var resultat = service.listerParMateriel("CAM-01");
     assertNotNull(resultat);
