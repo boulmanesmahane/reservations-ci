@@ -47,6 +47,22 @@ Exécutez `mvn clean verify` avec un moteur Docker capable de démarrer des cont
 
 Docker doit être accessible pour que `verify` réussisse. Les rapports unitaires Surefire se trouvent dans `target/surefire-reports/` et les rapports d’intégration Failsafe dans `target/failsafe-reports/`.
 
+## Contrat consommateur de l’API de build simulée
+
+`BuildResultHttpClient` appelle `GET /builds/{buildNumber}` sur l’URL de base fournie au client. Ce chemin appartient à l’API simulée du projet. Il ne fait pas partie de l’API native de Jenkins.
+
+Une réponse HTTP 200 contient un objet JSON. `commit` contient un SHA Git complet de 40 caractères hexadécimaux, `buildNumber` est un entier JSON positif représentable par un `long` et doit correspondre au numéro demandé, et `passed` est un booléen JSON.
+
+`mvn -Dtest=BuildResultPactTest test` lance les deux interactions consommateur contre le serveur HTTP mock de Pact. `mvn clean verify` les exécute aussi. Le contrat généré est `target/pacts/code212-projets-simulated-build-api.json`. Les vérifications de réponses invalides utilisent un serveur HTTP de test distinct et ne génèrent pas d’interactions dans Pact.
+
+### Vérification du fournisseur simulé
+
+`mvn clean verify` génère d’abord le contrat avec Surefire. Failsafe exécute ensuite `BuildResultProviderIT` à partir du contrat généré. Pact rejoue les interactions sur un fournisseur `HttpServer` indépendant, sur un port local dynamique. Le serveur s’arrête après chaque interaction. Un contrat absent ou illisible, ou une interaction en échec, bloque le build.
+
+Pour lancer uniquement la génération du contrat et sa vérification HTTP, utilisez `mvn clean verify '-Dtest=BuildResultPactTest' '-Dit.test=BuildResultProviderIT'`. Le rapport fournisseur se trouve dans `target/failsafe-reports/TEST-ma.uca.code212.projets.build.BuildResultProviderIT.xml`.
+
+Le pipeline Jenkins existant lance le build complet et publie les rapports XML Surefire et Failsafe. En cas d’échec de la vérification Pact, le stage de build échoue avant l’archivage et la promotion.
+
 ## Jenkins
 
 Configurez un **Multibranch Pipeline** avec `Jenkinsfile` comme chemin du script. L’agent doit porter le label `windows`, disposer de Git et de PowerShell, et avoir accès aux installations Jenkins nommées `JDK21` et `Maven`.
