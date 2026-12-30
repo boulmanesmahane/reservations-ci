@@ -4,12 +4,33 @@ pipeline {
         jdk 'JDK21'
         maven 'Maven'
     }
-    options { skipDefaultCheckout() }
+    options {
+        skipDefaultCheckout()
+        skipStagesAfterUnstable()
+    }
     environment { PORT = '9090' }
 
     stages {
         stage('Checkout') {
-            steps { checkout scm }
+            steps {
+                checkout scm
+                dir('target') { deleteDir() }
+            }
+        }
+        stage('Vérification Docker') {
+            steps {
+                powershell '''
+                $ErrorActionPreference = 'Stop'
+                $serverOs = docker.exe version --format '{{.Server.Os}}'
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Le compte de l'agent Jenkins ne peut pas joindre le moteur Docker"
+                }
+                if ($serverOs -ne 'linux') {
+                    throw "Testcontainers PostgreSQL requiert un moteur de conteneurs Linux (détecté : $serverOs)"
+                }
+                Write-Output 'Moteur Docker Linux accessible'
+                '''
+            }
         }
         stage('Build et tests') {
             steps {
@@ -19,7 +40,30 @@ pipeline {
                 call mvn.cmd -B clean verify
                 '''
             }
-            post { always { junit 'target/surefire-reports/TEST-*.xml' } }
+            post {
+                always {
+                    script {
+                        def buildSucceeded = currentBuild.currentResult == 'SUCCESS'
+                        def unitResults
+                        def integrationResults
+                        try {
+                            unitResults = junit testResults: 'target/surefire-reports/TEST-*.xml',
+                                allowEmptyResults: true, checksName: 'Surefire'
+                        } finally {
+                            integrationResults = junit testResults: 'target/failsafe-reports/TEST-*.xml',
+                                allowEmptyResults: true, checksName: 'Failsafe'
+                        }
+                        if (buildSucceeded) {
+                            for (def results : [Surefire: unitResults, Failsafe: integrationResults]) {
+                                def summary = results.value
+                                if (summary.totalCount == 0 || summary.skipCount > 0 || summary.failCount > 0) {
+                                    error "${results.key} invalide : ${summary.totalCount} tests, ${summary.skipCount} ignorés, ${summary.failCount} en échec"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
         stage('Archivage') {
             steps {
