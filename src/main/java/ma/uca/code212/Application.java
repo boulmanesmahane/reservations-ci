@@ -13,6 +13,11 @@ public final class Application {
 
     public static void main(String[] args) throws IOException {
         int port = args.length == 0 ? 8080 : Integer.parseInt(args[0]);
+        var serveur = demarrer(port);
+        System.out.println("Code 212 : http://127.0.0.1:" + serveur.getAddress().getPort());
+    }
+
+    static HttpServer demarrer(int port) throws IOException {
         var service = new ServiceReservations();
         var debut = LocalDateTime.of(2026, 12, 15, 9, 0);
         service.reserver("CAM-01", "Equipe demo", debut, debut.plusHours(1));
@@ -33,7 +38,7 @@ public final class Application {
             repondre(exchange, "/reservations", liste);
         });
         serveur.start();
-        System.out.println("Code 212 : http://127.0.0.1:" + serveur.getAddress().getPort());
+        return serveur;
     }
 
     private static void repondre(HttpExchange exchange, String route, String contenu)

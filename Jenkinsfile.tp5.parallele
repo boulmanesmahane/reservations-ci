@@ -1,0 +1,11 @@
+node('tp5-linux-docker') {
+    checkout scm
+    def tp5 = load 'ci/tp5.groovy'
+    tp5.prepare()
+    long start = System.currentTimeMillis()
+    parallel(
+        'JDK 17': { tp5.testJdk(17) },
+        'JDK 21': { tp5.testJdk(21) }
+    )
+    echo "TP5 mode=parallele total_ms=${System.currentTimeMillis() - start}"
+}
