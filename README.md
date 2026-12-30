@@ -21,6 +21,28 @@ curl -fsS http://127.0.0.1:8080/reservations
 
 La première commande renvoie `ok`. Le catalogue contient trois matériels et une réservation de démonstration apparaît dans la liste. Arrêtez le serveur avec Ctrl+C.
 
+## Image OCI locale
+
+Créez d’abord le JAR autonome avec Maven. Docker copie cet artefact dans une image Eclipse Temurin JRE 17. `mvn clean verify` requiert Docker pour la suite PostgreSQL Testcontainers.
+
+```powershell
+mvn -B clean verify
+docker build --provenance=false --sbom=false -t code212-projets:local .
+docker run -d --name code212-projets-smoke -p 127.0.0.1:18080:8080 code212-projets:local
+```
+
+Quand le serveur a démarré, vérifiez les routes depuis l’hôte puis arrêtez le conteneur.
+
+```powershell
+curl.exe -fsS -i http://127.0.0.1:18080/health
+curl.exe -fsS http://127.0.0.1:18080/materiels
+curl.exe -fsS http://127.0.0.1:18080/reservations
+docker stop code212-projets-smoke
+docker rm code212-projets-smoke
+```
+
+`/health` renvoie HTTP 200 avec `ok`. Les deux autres routes affichent le catalogue et la réservation de démonstration. Le conteneur tourne avec l’UID et le GID `10001`. Il écoute sur `0.0.0.0:8080` dans le conteneur, et la commande ci-dessus publie le port uniquement sur la boucle locale de l’hôte. Hors Docker, le lancement `java -jar target/reservations-1.0.0.jar 8080` conserve l’écoute sur `127.0.0.1`. Un deuxième argument permet de choisir une autre adresse d’écoute.
+
 ## PostgreSQL et migrations Code 212 Projets
 
 Copiez `.env.example` vers `.env` et renseignez `POSTGRES_PASSWORD` avec un mot de passe local. Git ignore `.env`. Démarrez PostgreSQL 16 et attendez son état sain avec Docker Compose.
@@ -72,3 +94,11 @@ Le compte Windows `jenkins-service` doit trouver `docker.exe` dans son `PATH` et
 Testcontainers doit pouvoir récupérer les images PostgreSQL et Ryuk si elles sont absentes du cache, démarrer les conteneurs et joindre leurs ports dynamiques. Le job n’a besoin ni du fichier `.env` ni du PostgreSQL de Docker Compose.
 
 Jenkins publie les rapports Surefire et Failsafe disponibles, même si Maven échoue. Une livraison exige deux suites non vides, sans échec ni test ignoré. L’approbation et le contrôle `/health` sur le port `9090` restent réservés à `main`.
+
+### Construction et publication OCI
+
+Après `mvn clean verify`, Jenkins archive le contrat Pact puis construit l’image `ghcr.io/boulmanesmahane/code212-projets:<SHA Git complet>`. Le Dockerfile copie le JAR validé sans relancer Maven. Le pipeline compare le SHA-256 du JAR embarqué avec celui du workspace. Les labels `org.opencontainers.image.revision` et `org.opencontainers.image.source` indiquent le commit et le dépôt source. Le build désactive pour cette étape la génération du SBOM et de la provenance.
+
+Le job doit avoir accès à l’identifiant Jenkins `ghcr-credentials` de type **Username with password**. Renseignez le nom du compte GitHub et, comme mot de passe, un jeton personnel classique avec `write:packages` et un compte habilité à publier dans l’espace `boulmanesmahane`. L’agent Windows doit disposer de Docker Buildx, accéder au moteur Linux et joindre `ghcr.io`. Jenkins transmet le jeton via `--password-stdin`, se déconnecte dans un bloc de nettoyage et supprime la configuration Docker temporaire de cette publication.
+
+Après `docker push`, `docker buildx imagetools inspect` interroge GHCR et confirme le digest du manifeste distant. La console indique le commit, le numéro du build Jenkins et la référence `ghcr.io/boulmanesmahane/code212-projets@sha256:…`. Ce digest identifie l’image dans le registre. Le SHA-256 du JAR sert au contrôle d’intégrité de l’artefact, et l’ID de l’image identifie sa version locale. Un échec de construction, de publication ou de vérification du digest bloque l’archivage de livraison et la promotion.
