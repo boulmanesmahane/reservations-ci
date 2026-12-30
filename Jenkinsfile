@@ -13,8 +13,21 @@ pipeline {
             steps { checkout scm }
         }
         stage('Build et tests') {
-            steps { bat 'mvn -B clean verify' }
-            post { always { junit 'target/surefire-reports/TEST-*.xml' } }
+            steps {
+                bat 'mvn -B clean verify'
+
+                recordCoverage(
+                    tools: [[
+                        parser: 'JACOCO',
+                        pattern: 'target/site/jacoco/jacoco.xml'
+                    ]]
+                )
+            }
+            post {
+                always {
+                    junit 'target/surefire-reports/TEST-*.xml'
+                }
+            }
         }
         stage('Archivage') {
             steps {
