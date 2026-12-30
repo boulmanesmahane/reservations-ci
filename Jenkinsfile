@@ -2,7 +2,7 @@ pipeline {
     agent { label 'windows' }
     tools {
         jdk 'JDK21'
-        maven 'Maven3'
+        maven 'Maven'
     }
     options { skipDefaultCheckout() }
     environment { PORT = '9090' }
