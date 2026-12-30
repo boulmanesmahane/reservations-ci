@@ -49,6 +49,7 @@ final class SimulatedBuildApi implements AutoCloseable {
                 return;
             }
             byte[] body = JSON.writeValueAsBytes(Map.of(
+                "commit", result.commitSha(),
                 "buildNumber", result.buildNumber(),
                 "passed", result.passed()));
             exchange.getResponseHeaders().set("Content-Type", "application/json");
