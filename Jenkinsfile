@@ -12,6 +12,12 @@ pipeline {
         stage('Checkout') {
             steps { checkout scm }
         }
+        stage('Verification Docker') {
+            steps {
+                bat 'docker version'
+                bat 'docker info'
+            }
+        }
         stage('Build et tests') {
             steps {
                 bat 'mvn -B clean verify'
