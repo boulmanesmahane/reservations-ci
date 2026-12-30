@@ -82,4 +82,26 @@ class ServiceReservationsTest {
     assertNotNull(resultat);
     assertTrue(resultat.isEmpty());
     }
+
+    @Test
+    void refuseUnMaterielNull() {
+        assertThrows(IllegalArgumentException.class, () ->
+                service.reserver(null, "Equipe A",
+                        debut, debut.plusHours(1)));
+    }
+    @Test
+    void refuseUnDemandeurNull() {
+        assertThrows(IllegalArgumentException.class, () ->
+                service.reserver("CAM-01", null,
+                        debut, debut.plusHours(1)));
+    }
+    @Test
+    void catalogueContientLesMaterielsDisponibles() {
+        var catalogue = service.catalogue();
+
+        assertEquals(3, catalogue.size());
+        assertTrue(catalogue.containsKey("CAM-01"));
+        assertTrue(catalogue.containsKey("VR-01"));
+        assertTrue(catalogue.containsKey("3D-01"));
+    }
 }
