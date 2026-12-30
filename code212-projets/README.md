@@ -1,4 +1,6 @@
-# Code 212 Projets — Chantier 01
+# Code 212 Projets — Chantiers 01 et 02
+
+Le [chantier 02](CHANTIER-02.md) ajoute le client HTTP de résultats de build et deux interactions Pact JVM. La commande complète ci-dessous génère `target/pacts/code212-projets-simulated-build-api.json` avec Surefire puis le vérifie avec Failsafe. Le fournisseur démarre sur un port local dynamique. Aucun broker Pact ni serveur de build externe à configurer.
 
 Projet Maven autonome. Le POM et le Jenkinsfile à la racine du dépôt concernent les réservations. Les sources de départ proviennent de Siham El Asli, commit `76b7b3221c7b0eef0c699893393cf6bddb5e8976`. Le ZIP pédagogique original n’a pas été retrouvé. Voir [CHANTIER-01.md](CHANTIER-01.md) pour les écarts, les mesures et le protocole Jenkins.
 

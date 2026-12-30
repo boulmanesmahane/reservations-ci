@@ -31,14 +31,48 @@ pipeline {
                 '''
             }
         }
-        stage('Tests unitaires et PostgreSQL') {
+        stage('Tests unitaires et génération Pact consommateur') {
             steps {
                 dir('code212-projets') {
                     dir('target') { deleteDir() }
                     bat 'call mvn.cmd -version'
-                    bat 'call mvn.cmd -B clean verify'
+                    bat 'call mvn.cmd -B clean test'
                     powershell '''
                         $ErrorActionPreference = 'Stop'
+                        $contract = Get-Content -Raw 'target/pacts/code212-projets-simulated-build-api.json' | ConvertFrom-Json
+                        if ($contract.interactions.Count -ne 2) { throw 'Contrat Pact incomplet' }
+                        $report = 'target/surefire-reports/TEST-ma.uca.code212.projets.build.BuildResultPactTest.xml'
+                        $suite = ([xml](Get-Content -Raw $report)).testsuite
+                        if ([int]$suite.tests -ne 2 -or [int]$suite.skipped -ne 0) { throw 'Tests Pact consommateur incomplets' }
+                    '''
+                }
+            }
+            post {
+                always {
+                    script {
+                        try {
+                            def unit = junit testResults: 'code212-projets/target/surefire-reports/TEST-*.xml',
+                                checksName: 'Surefire', allowEmptyResults: true
+                            if (!unit || unit.totalCount < 42 || unit.failCount || unit.skipCount) {
+                                error 'Rapports unitaires absents, incomplets ou tests non réussis'
+                            }
+                        } finally {
+                            archiveArtifacts artifacts: 'code212-projets/target/pacts/*.json,code212-projets/target/surefire-reports/TEST-*.xml',
+                                fingerprint: true, allowEmptyArchive: true
+                        }
+                    }
+                }
+            }
+        }
+        stage('Vérification Pact fournisseur et PostgreSQL') {
+            steps {
+                dir('code212-projets') {
+                    bat 'call mvn.cmd -B verify -DconsumerAlreadyTested=true'
+                    powershell '''
+                        $ErrorActionPreference = 'Stop'
+                        $report = 'target/failsafe-reports/TEST-ma.uca.code212.projets.build.BuildResultProviderIT.xml'
+                        $provider = ([xml](Get-Content -Raw $report)).testsuite
+                        if ([int]$provider.tests -ne 2 -or [int]$provider.skipped -ne 0) { throw 'Vérification Pact incomplète' }
                         $path = 'target/failsafe-reports/TEST-ma.uca.code212.projets.persistence.JdbcSubmissionRepositoryIT.xml'
                         $suite = ([xml](Get-Content -Raw -LiteralPath $path)).testsuite
                         if ([int]$suite.tests -lt 11 -or [int]$suite.skipped -gt 0 -or
@@ -51,19 +85,15 @@ pipeline {
             post {
                 always {
                     script {
-                        def unit
-                        def integration
                         try {
-                            unit = junit testResults: 'code212-projets/target/surefire-reports/TEST-*.xml',
-                                checksName: 'Surefire', allowEmptyResults: true
-                        } finally {
-                            integration = junit testResults: 'code212-projets/target/failsafe-reports/TEST-*.xml',
+                            def integration = junit testResults: 'code212-projets/target/failsafe-reports/TEST-*.xml',
                                 checksName: 'Failsafe', allowEmptyResults: true
-                        }
-                        if (currentBuild.currentResult == 'SUCCESS' &&
-                            (!unit || !integration || unit.totalCount < 25 || integration.totalCount < 11 ||
-                             unit.failCount || integration.failCount || unit.skipCount || integration.skipCount)) {
-                            error 'Rapports absents, incomplets ou tests non réussis'
+                            if (!integration || integration.totalCount < 13 || integration.failCount || integration.skipCount) {
+                                error 'Rapports intégration absents, incomplets ou tests non réussis'
+                            }
+                        } finally {
+                            archiveArtifacts artifacts: 'code212-projets/target/failsafe-reports/TEST-*.xml',
+                                allowEmptyArchive: true
                         }
                     }
                 }
