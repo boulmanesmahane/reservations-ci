@@ -1,21 +1,39 @@
 pipeline {
-    agent any
+    agent { label 'windows' }
+    tools {
+        jdk 'JDK21'
+        maven 'Maven'
+    }
     options { skipDefaultCheckout() }
     environment { PORT = '9090' }
 
-    
     stages {
         stage('Checkout') {
             steps { checkout scm }
         }
         stage('Build et tests') {
-            steps { bat 'mvn -B clean verify' }
+            steps {
+                bat '''
+                @echo off
+                call mvn.cmd -version || exit /b 1
+                call mvn.cmd -B clean verify
+                '''
+            }
             post { always { junit 'target/surefire-reports/TEST-*.xml' } }
         }
         stage('Archivage') {
             steps {
+                script {
+                    env.JAR_SHA256 = powershell(returnStdout: true, script: '''
+                        $ErrorActionPreference = 'Stop'
+                        (Get-FileHash -LiteralPath 'target/reservations-1.0.0.jar' -Algorithm SHA256).Hash
+                    ''').trim()
+                    if (!(env.JAR_SHA256 ==~ /[0-9A-Fa-f]{64}/)) {
+                        error 'SHA-256 du JAR absent ou invalide'
+                    }
+                    echo "SHA-256 avant stash : ${env.JAR_SHA256}"
+                }
                 archiveArtifacts artifacts: 'target/reservations-1.0.0.jar', fingerprint: true
-                powershell 'Get-FileHash target\\reservations-1.0.0.jar -Algorithm SHA256 | Format-List'
                 stash name: 'jar', includes: 'target/reservations-1.0.0.jar'
             }
         }
@@ -28,25 +46,55 @@ pipeline {
         stage('Démarrage et vérification') {
             when { branch 'main' }
             steps {
-                ws('ws-promotion') {
+                ws("${env.WORKSPACE}-promotion") {
                     unstash 'jar'
                     powershell '''
-                    $jar = "target\\reservations-1.0.0.jar"
-                    Write-Output ("SHA-256 : " + (Get-FileHash $jar -Algorithm SHA256).Hash)
-                    $p = Start-Process java -ArgumentList "-jar", $jar, $env:PORT -PassThru -WindowStyle Hidden
+                    $ErrorActionPreference = 'Stop'
+                    $jar = 'target/reservations-1.0.0.jar'
+                    $sha256 = (Get-FileHash -LiteralPath $jar -Algorithm SHA256).Hash
+                    Write-Output "SHA-256 après unstash : $sha256"
+                    if ($sha256 -ne $env:JAR_SHA256) {
+                        throw 'Le SHA-256 du JAR restauré diffère du SHA-256 archivé'
+                    }
+
+                    $java = Join-Path $env:JAVA_HOME 'bin/java.exe'
+                    $port = [int]$env:PORT
+                    $probe = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $port)
+                    $probe.ExclusiveAddressUse = $true
+                    try {
+                        $probe.Start()
+                    } finally {
+                        $probe.Stop()
+                    }
+
+                    $p = Start-Process -FilePath $java -ArgumentList '-jar', $jar, $port -PassThru -WindowStyle Hidden
                     try {
                         $ok = $false
                         for ($i = 1; $i -le 10; $i++) {
-                            Start-Sleep -Seconds 2
+                            if ($p.WaitForExit(2000)) {
+                                throw "Java s'est arrêté avant le health check (code $($p.ExitCode))"
+                            }
                             try {
-                                $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$env:PORT/health"
-                                if ($r.StatusCode -eq 200 -and $r.Content.Trim() -eq "ok") { $ok = $true; break }
-                            } catch { Write-Output "Tentative $i : service pas prêt" }
+                                $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 -MaximumRedirection 0 -Uri "http://127.0.0.1:$port/health"
+                            } catch {
+                                Write-Output "Tentative $i : $($_.Exception.Message)"
+                                continue
+                            }
+                            if ($r.StatusCode -eq 200 -and $r.Content.Trim() -ceq 'ok' -and !$p.HasExited) {
+                                $ok = $true
+                                break
+                            }
                         }
                         if (-not $ok) { throw "Le service ne répond pas correctement" }
                         Write-Output "Health OK : 200 et ok"
                     } finally {
-                        Stop-Process -Id $p.Id -Force
+                        if (!$p.HasExited) {
+                            Stop-Process -InputObject $p -Force
+                        }
+                        if (!$p.WaitForExit(5000)) {
+                            throw "Le processus Java $($p.Id) ne s'est pas arrêté"
+                        }
+                        Write-Output "Processus Java $($p.Id) arrêté"
                     }
                     '''
                 }
