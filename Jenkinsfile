@@ -113,9 +113,59 @@ pipeline {
         stage('Publication GHCR') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'ghcr-credentials',
-                    usernameVariable: 'GHCR_USER', passwordVariable: 'GHCR_TOKEN')]) {
+                    usernameVariable: 'GHCR_USERNAME', passwordVariable: 'GHCR_TOKEN')]) {
                     powershell '''
                     $ErrorActionPreference = 'Stop'
+
+                    function Connect-Ghcr($config, $endpoint) {
+                        $username = $env:GHCR_USERNAME
+                        if ([string]::IsNullOrEmpty($username) -or $username -match '[^A-Za-z0-9-]') {
+                            throw 'Nom GitHub absent ou invalide dans ghcr-credentials'
+                        }
+                        if ([string]::IsNullOrEmpty($env:GHCR_TOKEN) -or $env:GHCR_TOKEN -match '[^!-~]') {
+                            throw 'Jeton absent ou contenant un espace, un caractère de contrôle ou non ASCII dans ghcr-credentials'
+                        }
+                        Write-Output "Identifiant Jenkins conforme au compte du test local : $($username -ieq 'SihamElasli')"
+                        if ($config.Contains('"') -or $endpoint.Contains('"')) { throw 'Configuration Docker invalide' }
+
+                        $start = New-Object System.Diagnostics.ProcessStartInfo
+                        $start.FileName = (Get-Command docker.exe -CommandType Application -TotalCount 1).Source
+                        $start.Arguments = '--config "{0}" --host "{1}" login ghcr.io --username "{2}" --password-stdin' -f $config, $endpoint, $username
+                        $start.UseShellExecute = $false
+                        $start.CreateNoWindow = $true
+                        $start.RedirectStandardInput = $true
+                        $start.RedirectStandardOutput = $true
+                        $start.RedirectStandardError = $true
+                        $start.EnvironmentVariables.Remove('GHCR_TOKEN')
+
+                        $bytes = [Text.Encoding]::ASCII.GetBytes($env:GHCR_TOKEN)
+                        $env:GHCR_TOKEN = $null
+                        $process = New-Object System.Diagnostics.Process
+                        $process.StartInfo = $start
+                        try {
+                            if (!$process.Start()) { throw 'Impossible de lancer docker login' }
+                            $stdout = $process.StandardOutput.ReadToEndAsync()
+                            $stderr = $process.StandardError.ReadToEndAsync()
+                            $stdin = $process.StandardInput.BaseStream
+                            try {
+                                $stdin.Write($bytes, 0, $bytes.Length)
+                            } finally {
+                                $stdin.Close()
+                            }
+                            $process.WaitForExit()
+                            $output = $stdout.GetAwaiter().GetResult() + $stderr.GetAwaiter().GetResult()
+                            if ($process.ExitCode -ne 0) {
+                                $reason = if ($output -match 'denied|unauthorized') { 'accès refusé par le registre' } else { 'erreur Docker ou réseau' }
+                                throw "Échec de la connexion à GHCR ($reason, code $($process.ExitCode))"
+                            }
+                        } finally {
+                            [Array]::Clear($bytes, 0, $bytes.Length)
+                            $process.Dispose()
+                        }
+                    }
+
+                    Write-Output "Compte Windows de l'agent : $([Security.Principal.WindowsIdentity]::GetCurrent().Name)"
+                    Write-Output "Version PowerShell : $($PSVersionTable.PSVersion)"
                     # Conserver le moteur courant avec une configuration Docker isolée pour le registre.
                     if ($env:DOCKER_HOST -and !$env:DOCKER_CONTEXT) {
                         $endpoint = $env:DOCKER_HOST
@@ -131,8 +181,8 @@ pipeline {
                     try {
                         # Une entrée auths explicite évite d'utiliser le gestionnaire partagé de Docker Desktop.
                         Set-Content -LiteralPath (Join-Path $config 'config.json') -Encoding Ascii -Value '{"auths":{"ghcr.io":{}}}'
-                        $env:GHCR_TOKEN | docker.exe @dockerOptions login ghcr.io --username $env:GHCR_USER --password-stdin
-                        if ($LASTEXITCODE -ne 0) { throw 'Échec de la connexion à GHCR' }
+                        Connect-Ghcr $config $endpoint
+                        Write-Output 'Connexion à GHCR acceptée'
 
                         $pushOutput = docker.exe @dockerOptions push $env:OCI_IMAGE
                         $pushExitCode = $LASTEXITCODE
