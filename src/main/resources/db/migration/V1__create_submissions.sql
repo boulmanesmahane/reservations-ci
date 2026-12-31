@@ -4,7 +4,7 @@ CREATE TABLE submissions (
                              revision VARCHAR(50) NOT NULL,
                              sha VARCHAR(64) NOT NULL,
                              status VARCHAR(30) NOT NULL DEFAULT 'VERIFYING',
-                             build_number BIGINT,
+                             build_number INVALID_TYPE,,
                              digest VARCHAR(255),
 
                              CONSTRAINT unique_project_revision
