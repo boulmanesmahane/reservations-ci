@@ -1,0 +1,38 @@
+{
+  "candidate": "exited",
+  "meme_stable": true,
+  "controles": [
+    {
+      "utc": "2026-12-31T19:38:09.733803+00:00",
+      "role": "stable",
+      "phase": "controle",
+      "index": 0,
+      "path": "/health",
+      "retard_ms": 0,
+      "ms": 4.637399993953295,
+      "status": 200,
+      "erreur": "",
+      "contenu": "ok - version 2"
+    },
+    {
+      "utc": "2026-12-31T19:38:09.738604+00:00",
+      "role": "stable",
+      "phase": "controle",
+      "index": 0,
+      "path": "/materiels",
+      "retard_ms": 0,
+      "ms": 14.375999991898425,
+      "status": 200,
+      "erreur": "",
+      "contenu": "3D-01 Imprimante 3D\nCAM-01 Caméra\nVR-01 Casque VR"
+    }
+  ],
+  "stable": {
+    "id": "2feb0059e4a2579bf42fde03596d3470f4262725c9d9ebc2a74937e234111490",
+    "image": "sha256:35f98bf860453b127b023222b0b1ad74e4ef420c8090c92c3a8716b4d501b8dc",
+    "mode": "normal",
+    "started": "2026-12-31T19:18:25.34803667Z"
+  },
+  "retour_stop": "0ffd141d76b461630b16e87b6645a32e63d9913f939c2a9ef19448a10ef28c68",
+  "fin": "2026-12-31T19:38:09.130843701Z"
+}

@@ -1,5 +1,13 @@
 # Réservation de matériel · Code 212
 
+## Chantier 05 — Bloquer une version dégradée
+
+La [simulation Docker locale](CHANTIER-05.md) compare deux conteneurs sous charge.
+Sur 120 requêtes par version, le contrôleur a accepté la candidate saine (p95 de
+37,74 ms) et refusé la candidate ralentie (883,52 ms) au seuil de 300 ms.
+Recalculer le tableau et le graphique depuis les [mesures originales](preuves/chantier05)
+avec `python ci/bilan05.py`. Cette vérification hors ligne ne touche pas à Docker.
+
 Service Java 17 pour un catalogue de matériel et la réservation de créneaux. Le domaine gère les réservations, les conflits horaires et les annulations en mémoire. Le serveur HTTP de démonstration expose trois routes GET et écoute uniquement sur la machine locale. Les opérations métier de création et d’annulation sont couvertes par les tests et restent dans le service Java.
 
 ## Démarrage local

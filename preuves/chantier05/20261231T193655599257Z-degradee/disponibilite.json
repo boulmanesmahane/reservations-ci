@@ -1,0 +1,70 @@
+{
+  "stable": [
+    {
+      "id": "2feb0059e4a2579bf42fde03596d3470f4262725c9d9ebc2a74937e234111490",
+      "image": "sha256:35f98bf860453b127b023222b0b1ad74e4ef420c8090c92c3a8716b4d501b8dc",
+      "mode": "normal",
+      "started": "2026-12-31T19:18:25.34803667Z"
+    },
+    [
+      {
+        "utc": "2026-12-31T19:36:55.807725+00:00",
+        "role": "stable",
+        "phase": "controle",
+        "index": 0,
+        "path": "/health",
+        "retard_ms": 0,
+        "ms": 11.542899999767542,
+        "status": 200,
+        "erreur": "",
+        "contenu": "ok - version 2"
+      },
+      {
+        "utc": "2026-12-31T19:36:55.819431+00:00",
+        "role": "stable",
+        "phase": "controle",
+        "index": 0,
+        "path": "/materiels",
+        "retard_ms": 0,
+        "ms": 5.885600010515191,
+        "status": 200,
+        "erreur": "",
+        "contenu": "3D-01 Imprimante 3D\nCAM-01 Caméra\nVR-01 Casque VR"
+      }
+    ]
+  ],
+  "degradee": [
+    {
+      "id": "0ffd141d76b461630b16e87b6645a32e63d9913f939c2a9ef19448a10ef28c68",
+      "image": "sha256:35f98bf860453b127b023222b0b1ad74e4ef420c8090c92c3a8716b4d501b8dc",
+      "mode": "slow",
+      "started": "2026-12-31T19:33:02.229115896Z"
+    },
+    [
+      {
+        "utc": "2026-12-31T19:36:56.050675+00:00",
+        "role": "degradee",
+        "phase": "controle",
+        "index": 0,
+        "path": "/health",
+        "retard_ms": 0,
+        "ms": 5.690099991625175,
+        "status": 200,
+        "erreur": "",
+        "contenu": "ok - version 2"
+      },
+      {
+        "utc": "2026-12-31T19:36:56.056517+00:00",
+        "role": "degradee",
+        "phase": "controle",
+        "index": 0,
+        "path": "/materiels",
+        "retard_ms": 0,
+        "ms": 809.7507000056794,
+        "status": 200,
+        "erreur": "",
+        "contenu": "3D-01 Imprimante 3D\nCAM-01 Caméra\nVR-01 Casque VR"
+      }
+    ]
+  ]
+}

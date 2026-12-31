@@ -1,0 +1,14 @@
+{
+  "stable": {
+    "id": "2feb0059e4a2579bf42fde03596d3470f4262725c9d9ebc2a74937e234111490",
+    "image": "sha256:35f98bf860453b127b023222b0b1ad74e4ef420c8090c92c3a8716b4d501b8dc",
+    "mode": "normal",
+    "started": "2026-12-31T19:18:25.34803667Z"
+  },
+  "saine": {
+    "id": "7dce35b435dc16cffaa1f6dbfeb003b7611585cef03871421c580d145502d194",
+    "image": "sha256:35f98bf860453b127b023222b0b1ad74e4ef420c8090c92c3a8716b4d501b8dc",
+    "mode": "normal",
+    "started": "2026-12-31T19:18:29.247973781Z"
+  }
+}

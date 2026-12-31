@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 public final class Application {
@@ -19,8 +20,25 @@ public final class Application {
         service.reserver("CAM-01", "Equipe demo", debut, debut.plusHours(1));
 
         var serveur = HttpServer.create(new InetSocketAddress(adresse, port), 0);
+        String mode = System.getenv("CODE212_DEMO05");
+        if (mode != null) {
+            if (!"normal".equals(mode) && !"slow".equals(mode)) {
+                throw new IllegalArgumentException("CODE212_DEMO05: normal ou slow");
+            }
+            serveur.setExecutor(Executors.newFixedThreadPool(4));
+        }
         serveur.createContext("/health", exchange -> repondre(exchange, "/health", "ok - version 2\n"));
         serveur.createContext("/materiels", exchange -> {
+            if ("slow".equals(mode) && "GET".equals(exchange.getRequestMethod())
+                    && "/materiels".equals(exchange.getRequestURI().getPath())) {
+                try {
+                    Thread.sleep(800);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    exchange.close();
+                    return;
+                }
+            }
             var catalogue = service.catalogue().entrySet().stream()
                 .sorted(java.util.Map.Entry.comparingByKey())
                 .map(entree -> entree.getKey() + " " + entree.getValue())

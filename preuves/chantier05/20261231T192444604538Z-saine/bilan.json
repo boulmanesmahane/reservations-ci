@@ -1,0 +1,37 @@
+{
+  "mode": "simulation Docker locale",
+  "duree_s": 60,
+  "requetes_s": 2,
+  "seuil_ms": 300,
+  "minimum": 100,
+  "resultats": {
+    "stable": {
+      "valides": 120,
+      "erreurs": 0,
+      "p95_ms": 39.208300004247576,
+      "conforme": true,
+      "requetes": 120,
+      "timeouts": 0,
+      "moyenne_ms": 21.816043332970974,
+      "p50_ms": 20.91044999542646,
+      "max_ms": 55.44339999323711
+    },
+    "saine": {
+      "valides": 120,
+      "erreurs": 0,
+      "p95_ms": 37.74409998732153,
+      "conforme": true,
+      "requetes": 120,
+      "timeouts": 0,
+      "moyenne_ms": 20.65236250042896,
+      "p50_ms": 21.48529999976745,
+      "max_ms": 46.05250000895467
+    }
+  },
+  "decision": "ACCEPTEE",
+  "prechauffage_s": 10,
+  "timeout_s": 3,
+  "run": "20261231T192444604538Z-saine",
+  "base_git": "c2b8e67f410436c52f6d2e1c145afe43102c71a5",
+  "modifications_locales": true
+}

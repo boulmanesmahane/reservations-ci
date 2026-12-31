@@ -1,0 +1,7 @@
+{
+  "action": "docker stop",
+  "cible": "0ffd141d76b461630b16e87b6645a32e63d9913f939c2a9ef19448a10ef28c68",
+  "utc": "2026-12-31T19:38:08.602498+00:00",
+  "decision": "REFUSEE",
+  "etat": "running"
+}

@@ -1,0 +1,22 @@
+{
+  "mode": "simulation Docker locale",
+  "duree_s": 60,
+  "requetes_s": 2,
+  "seuil_ms": 300,
+  "minimum": 100,
+  "resultats": {
+    "stable": {
+      "valides": 120,
+      "erreurs": 0,
+      "p95_ms": 46.15660000126809,
+      "conforme": true
+    },
+    "degradee": {
+      "valides": 120,
+      "erreurs": 0,
+      "p95_ms": 883.5248999967007,
+      "conforme": false
+    }
+  },
+  "decision": "REFUSEE"
+}
