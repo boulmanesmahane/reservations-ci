@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: code212-projets
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: code212-projets
+  template:
+    metadata:
+      labels:
+        app: code212-projets
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: code212-projets
+          image: ghcr.io/code-latifa/code212-projets@sha256:ceaa03c0f41386fc9ca359a8a8f44cde52220283ec0873528f8eb5856f3c8fa4
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10

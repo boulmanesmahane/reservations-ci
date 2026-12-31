@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: code212-projets-recette
+  namespace: argocd
+
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/boulmanesmahane/reservations-ci.git
+    targetRevision: feature/latifa-chantier04-gitops
+    path: k8s/recette
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: recette
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
