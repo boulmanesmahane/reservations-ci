@@ -97,8 +97,26 @@ Jenkins publie les rapports Surefire et Failsafe disponibles, même si Maven éc
 
 ### Construction et publication OCI
 
-Après `mvn clean verify`, Jenkins archive le contrat Pact puis construit l’image `ghcr.io/boulmanesmahane/code212-projets:<SHA Git complet>`. Le Dockerfile copie le JAR validé sans relancer Maven. Le pipeline compare le SHA-256 du JAR embarqué avec celui du workspace. Les labels `org.opencontainers.image.revision` et `org.opencontainers.image.source` indiquent le commit et le dépôt source. Le build désactive pour cette étape la génération du SBOM et de la provenance.
+Après `mvn clean verify`, Jenkins archive le contrat Pact, construit `ghcr.io/sihamelasli/code212-projets:<SHA Git complet>` et compare le SHA-256 du JAR embarqué avec celui du workspace. Les labels OCI indiquent le commit et le dépôt source. Seules les branches exactes `feat/code212-projets` et `main` publient. Les builds de PR sont exclus. Dans Jenkins, réservez l’accès au credential de publication aux jobs et révisions de confiance du Multibranch Pipeline.
 
-Le job doit avoir accès à l’identifiant Jenkins `ghcr-credentials` de type **Username with password**. Renseignez le nom du compte GitHub et, comme mot de passe, un jeton personnel classique avec `write:packages` et un compte habilité à publier dans l’espace `boulmanesmahane`. L’agent Windows doit disposer de Docker Buildx, accéder au moteur Linux et joindre `ghcr.io`. Jenkins transmet le jeton via `--password-stdin`, se déconnecte dans un bloc de nettoyage et supprime la configuration Docker temporaire de cette publication.
+Configurez le credential **Username with password** `ghcr-credentials-v2`, avec le PAT classique existant autorisé à écrire dans `sihamelasli`. L’agent Windows doit avoir Docker Buildx, l’accès au pipe du moteur Linux et à `ghcr.io`, ainsi que l’accès à l’image `anchore/syft:v1.38.0`. Le pipeline utilise un `config.json` temporaire à ACL privée, supprimé en `finally`. Il effectue jusqu’à trois tentatives par commande de registre en cas d’erreur réseau transitoire reconnue. Les erreurs d’authentification ou d’autorisation arrêtent immédiatement la publication.
 
-Après `docker push`, `docker buildx imagetools inspect` interroge GHCR et confirme le digest du manifeste distant. La console indique le commit, le numéro du build Jenkins et la référence `ghcr.io/boulmanesmahane/code212-projets@sha256:…`. Ce digest identifie l’image dans le registre. Le SHA-256 du JAR sert au contrôle d’intégrité de l’artefact, et l’ID de l’image identifie sa version locale. Un échec de construction, de publication ou de vérification du digest bloque l’archivage de livraison et la promotion.
+Après `docker push`, Buildx interroge GHCR et compare le digest distant à celui annoncé par le push. Jenkins archive avec empreinte le contrat Pact, le JAR et les preuves dans `target/delivery/` :
+
+- `oci-digest.txt` contient le digest du manifeste dans GHCR.
+- `image.cdx.json` est le SBOM CycloneDX généré par Syft sur le système de fichiers final de l’image (`squashed`). Le pipeline le complète avec les coordonnées Maven présentes dans les fichiers `pom.properties` du JAR, après avoir confirmé par SHA-256 qu’il s’agit du JAR embarqué. Le scan ne garantit pas d’identifier les bibliothèques fusionnées par Shade qui ont perdu leurs métadonnées. Les dépendances de test absentes de l’image sont hors périmètre.
+- `provenance.json` contient le commit, le numéro et l’URL du build Jenkins, le SHA-256 du JAR, le tag et la référence OCI par digest, ainsi que le SHA-256 du SBOM. C’est un manifeste de build Jenkins non signé.
+
+Sur `main`, après l’approbation manuelle, Jenkins relit le digest du tag dans GHCR. Un digest différent ou indisponible bloque le démarrage de promotion sur `/health`.
+
+Pour reproduire les contrôles localement sans publier, utilisez PowerShell et Docker Linux.
+
+```powershell
+mvn -B clean verify
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci/Test-ReleaseChecks.ps1
+docker build --provenance=false --sbom=false -t code212-projets:local .
+$imageId = docker image inspect --format '{{.Id}}' code212-projets:local
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci/New-ImageSbom.ps1 -ImageId $imageId
+```
+
+Le script de test accepte un digest identique et exige le rejet d’un digest valide mais différent. Il vérifie aussi qu’un timeout peut être retenté et qu’un refus ne l’est jamais.

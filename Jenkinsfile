@@ -7,10 +7,11 @@ pipeline {
     options {
         skipDefaultCheckout()
         skipStagesAfterUnstable()
+        disableConcurrentBuilds()
     }
     environment {
         PORT = '9090'
-        IMAGE_REPOSITORY = 'ghcr.io/boulmanesmahane/code212-projets'
+        IMAGE_REPOSITORY = 'ghcr.io/sihamelasli/code212-projets'
         OCI_SOURCE = 'https://github.com/boulmanesmahane/reservations-ci'
     }
 
@@ -76,6 +77,7 @@ pipeline {
         }
         stage('Construction OCI') {
             steps {
+                bat '@powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci/Test-ReleaseChecks.ps1'
                 script {
                     env.OCI_REVISION = powershell(returnStdout: true, script: '''
                         $ErrorActionPreference = 'Stop'
@@ -86,6 +88,21 @@ pipeline {
                         error 'SHA Git complet absent ou invalide'
                     }
                     env.OCI_IMAGE = "${env.IMAGE_REPOSITORY}:${env.OCI_REVISION}"
+                    env.OCI_DOCKER_ENDPOINT = powershell(returnStdout: true, script: '''
+                        if ($env:DOCKER_HOST -and !$env:DOCKER_CONTEXT) { Write-Output $env:DOCKER_HOST }
+                        else {
+                            docker.exe context inspect --format '{{.Endpoints.docker.Host}}'
+                            exit $LASTEXITCODE
+                        }
+                    ''').trim()
+                    if (!env.OCI_DOCKER_ENDPOINT) { error 'Endpoint Docker absent' }
+                    env.OCI_ENGINE_ID = powershell(returnStdout: true, script: '''
+                        $env:DOCKER_CONTEXT = $null
+                        $env:DOCKER_HOST = $null
+                        docker.exe --host $env:OCI_DOCKER_ENDPOINT info --format '{{.ID}}'
+                        exit $LASTEXITCODE
+                    ''').trim()
+                    if (!env.OCI_ENGINE_ID) { error 'Identifiant du moteur Docker absent' }
                     env.JAR_SHA256 = powershell(returnStdout: true, script: '''
                         $ErrorActionPreference = 'Stop'
                         (Get-FileHash -LiteralPath 'target/reservations-1.0.0.jar' -Algorithm SHA256).Hash
@@ -96,124 +113,46 @@ pipeline {
                 }
                 powershell '''
                 $ErrorActionPreference = 'Stop'
-                docker.exe build --provenance=false --sbom=false `
+                $env:DOCKER_CONTEXT = $null
+                $env:DOCKER_HOST = $null
+                docker.exe --host $env:OCI_DOCKER_ENDPOINT build --provenance=false --sbom=false `
                     --label "org.opencontainers.image.revision=$env:OCI_REVISION" `
                     --label "org.opencontainers.image.source=$env:OCI_SOURCE" `
                     --tag $env:OCI_IMAGE .
                 if ($LASTEXITCODE -ne 0) { throw "Échec de la construction de l'image OCI" }
 
-                $checksum = docker.exe run --rm --entrypoint sha256sum $env:OCI_IMAGE /app/reservations.jar
+                $imageId = docker.exe --host $env:OCI_DOCKER_ENDPOINT image inspect --format '{{.Id}}' $env:OCI_IMAGE
+                if ($LASTEXITCODE -ne 0 -or $imageId -cnotmatch '^sha256:[0-9a-f]{64}$') { throw 'ID local OCI invalide' }
+                $checksum = docker.exe --host $env:OCI_DOCKER_ENDPOINT run --rm --pull=never --entrypoint sha256sum $imageId /app/reservations.jar
                 if ($LASTEXITCODE -ne 0 -or ($checksum -split '\\s+')[0] -ne $env:JAR_SHA256) {
                     throw "Le JAR de l'image ne correspond pas au JAR validé par Maven"
                 }
+                Set-Content -LiteralPath 'target/oci-image-id.txt' -Encoding Ascii -Value $imageId
                 Write-Output "SHA-256 du JAR validé et embarqué : $env:JAR_SHA256"
                 '''
+                script { env.OCI_LOCAL_ID = readFile('target/oci-image-id.txt').trim() }
             }
         }
-        stage('Publication GHCR') {
-            steps {
-                withCredentials([usernamePassword(credentialsId: 'ghcr-credentials',
-                    usernameVariable: 'GHCR_USERNAME', passwordVariable: 'GHCR_TOKEN')]) {
-                    powershell '''
-                    $ErrorActionPreference = 'Stop'
-
-                    function Connect-Ghcr($config, $endpoint) {
-                        $username = $env:GHCR_USERNAME
-                        if ([string]::IsNullOrEmpty($username) -or $username -match '[^A-Za-z0-9-]') {
-                            throw 'Nom GitHub absent ou invalide dans ghcr-credentials'
-                        }
-                        if ([string]::IsNullOrEmpty($env:GHCR_TOKEN) -or $env:GHCR_TOKEN -match '[^!-~]') {
-                            throw 'Jeton absent ou contenant un espace, un caractère de contrôle ou non ASCII dans ghcr-credentials'
-                        }
-                        Write-Output "Identifiant Jenkins conforme au compte du test local : $($username -ieq 'SihamElasli')"
-                        if ($config.Contains('"') -or $endpoint.Contains('"')) { throw 'Configuration Docker invalide' }
-
-                        $start = New-Object System.Diagnostics.ProcessStartInfo
-                        $start.FileName = (Get-Command docker.exe -CommandType Application -TotalCount 1).Source
-                        $start.Arguments = '--config "{0}" --host "{1}" login ghcr.io --username "{2}" --password-stdin' -f $config, $endpoint, $username
-                        $start.UseShellExecute = $false
-                        $start.CreateNoWindow = $true
-                        $start.RedirectStandardInput = $true
-                        $start.RedirectStandardOutput = $true
-                        $start.RedirectStandardError = $true
-                        $start.EnvironmentVariables.Remove('GHCR_TOKEN')
-
-                        $bytes = [Text.Encoding]::ASCII.GetBytes($env:GHCR_TOKEN)
-                        $env:GHCR_TOKEN = $null
-                        $process = New-Object System.Diagnostics.Process
-                        $process.StartInfo = $start
-                        try {
-                            if (!$process.Start()) { throw 'Impossible de lancer docker login' }
-                            $stdout = $process.StandardOutput.ReadToEndAsync()
-                            $stderr = $process.StandardError.ReadToEndAsync()
-                            $stdin = $process.StandardInput.BaseStream
-                            try {
-                                $stdin.Write($bytes, 0, $bytes.Length)
-                            } finally {
-                                $stdin.Close()
-                            }
-                            $process.WaitForExit()
-                            $output = $stdout.GetAwaiter().GetResult() + $stderr.GetAwaiter().GetResult()
-                            if ($process.ExitCode -ne 0) {
-                                $reason = if ($output -match 'denied|unauthorized') { 'accès refusé par le registre' } else { 'erreur Docker ou réseau' }
-                                throw "Échec de la connexion à GHCR ($reason, code $($process.ExitCode))"
-                            }
-                        } finally {
-                            [Array]::Clear($bytes, 0, $bytes.Length)
-                            $process.Dispose()
-                        }
+        stage('Publication GHCR et preuves OCI') {
+            when {
+                allOf {
+                    not { changeRequest() }
+                    anyOf {
+                        branch pattern: 'main', comparator: 'EQUALS'
+                        branch pattern: 'feat/code212-projets', comparator: 'EQUALS'
                     }
-
-                    Write-Output "Compte Windows de l'agent : $([Security.Principal.WindowsIdentity]::GetCurrent().Name)"
-                    Write-Output "Version PowerShell : $($PSVersionTable.PSVersion)"
-                    # Conserver le moteur courant avec une configuration Docker isolée pour le registre.
-                    if ($env:DOCKER_HOST -and !$env:DOCKER_CONTEXT) {
-                        $endpoint = $env:DOCKER_HOST
-                    } else {
-                        $endpoint = docker.exe context inspect --format '{{.Endpoints.docker.Host}}'
-                        if ($LASTEXITCODE -ne 0 -or !$endpoint) { throw 'Endpoint Docker inaccessible' }
-                    }
-                    $env:DOCKER_CONTEXT = $null
-                    $config = Join-Path ([IO.Path]::GetTempPath()) ('code212-ghcr-' + [guid]::NewGuid().ToString('N'))
-                    [IO.Directory]::CreateDirectory($config) | Out-Null
-                    $dockerOptions = @('--config', $config, '--host', $endpoint)
-
-                    try {
-                        # Une entrée auths explicite évite d'utiliser le gestionnaire partagé de Docker Desktop.
-                        Set-Content -LiteralPath (Join-Path $config 'config.json') -Encoding Ascii -Value '{"auths":{"ghcr.io":{}}}'
-                        Connect-Ghcr $config $endpoint
-                        Write-Output 'Connexion à GHCR acceptée'
-
-                        $pushOutput = docker.exe @dockerOptions push $env:OCI_IMAGE
-                        $pushExitCode = $LASTEXITCODE
-                        Write-Output $pushOutput
-                        if ($pushExitCode -ne 0) { throw "Échec de la publication de $env:OCI_IMAGE" }
-
-                        $published = [regex]::Match(($pushOutput -join [Environment]::NewLine), 'digest: (sha256:[0-9a-f]{64})')
-                        $manifest = docker.exe @dockerOptions buildx imagetools inspect $env:OCI_IMAGE --format '{{json .Manifest}}'
-                        if ($LASTEXITCODE -ne 0) { throw "Lecture du manifeste GHCR impossible pour $env:OCI_IMAGE" }
-                        $digest = ($manifest | ConvertFrom-Json).digest
-                        if ($digest -cnotmatch '^sha256:[0-9a-f]{64}$') {
-                            throw "Digest distant absent ou invalide pour $env:OCI_IMAGE"
-                        }
-                        if (!$published.Success -or $digest -cne $published.Groups[1].Value) {
-                            throw "Le digest lu dans GHCR diffère du résultat de docker push"
-                        }
-                        Write-Output "Commit Git : $env:OCI_REVISION"
-                        Write-Output "Build Jenkins : $env:BUILD_NUMBER"
-                        Write-Output "Image publiée : $env:IMAGE_REPOSITORY@$digest"
-                    } finally {
-                        try {
-                            docker.exe @dockerOptions logout ghcr.io
-                            if ($LASTEXITCODE -ne 0) { throw 'Échec de la déconnexion GHCR' }
-                        } finally {
-                            $resolved = (Resolve-Path -LiteralPath $config).ProviderPath
-                            if ($resolved -ne $config) { throw 'Chemin temporaire Docker inattendu' }
-                            Remove-Item -LiteralPath $resolved -Recurse -Force
-                        }
-                    }
-                    '''
                 }
+            }
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'ghcr-credentials-v2',
+                    usernameVariable: 'GHCR_USERNAME', passwordVariable: 'GHCR_TOKEN')]) {
+                    bat '@powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci/Publish-Oci.ps1'
+                }
+                script { env.OCI_DIGEST = readFile('target/delivery/oci-digest.txt').trim() }
+                bat '@powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci/New-ImageSbom.ps1 -ImageId "%OCI_LOCAL_ID%"'
+                bat '@powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci/New-DeliveryManifest.ps1'
+                archiveArtifacts artifacts: 'target/delivery/image.cdx.json,target/delivery/provenance.json,target/delivery/oci-digest.txt',
+                    fingerprint: true
             }
         }
         stage('Archivage') {
@@ -229,13 +168,38 @@ pipeline {
             }
         }
         stage('Approbation') {
-            when { branch 'main'; beforeInput true }
+            when {
+                beforeInput true
+                allOf {
+                    branch pattern: 'main', comparator: 'EQUALS'
+                    not { changeRequest() }
+                }
+            }
             options { timeout(time: 5, unit: 'MINUTES') }
             input { message 'Promouvoir le JAR validé ?'; ok 'Approuver' }
             steps { echo 'Promotion approuvée' }
         }
+        stage('Contrôle du digest avant promotion') {
+            when {
+                allOf {
+                    branch pattern: 'main', comparator: 'EQUALS'
+                    not { changeRequest() }
+                }
+            }
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'ghcr-credentials-v2',
+                    usernameVariable: 'GHCR_USERNAME', passwordVariable: 'GHCR_TOKEN')]) {
+                    bat '@powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci/Publish-Oci.ps1 -VerifyOnly'
+                }
+            }
+        }
         stage('Démarrage et vérification') {
-            when { branch 'main' }
+            when {
+                allOf {
+                    branch pattern: 'main', comparator: 'EQUALS'
+                    not { changeRequest() }
+                }
+            }
             steps {
                 ws("${env.WORKSPACE}-promotion") {
                     unstash 'jar'
