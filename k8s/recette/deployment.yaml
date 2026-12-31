@@ -16,7 +16,7 @@ spec:
         - name: ghcr-secret
       containers:
         - name: code212-projets
-          image: ghcr.io/code-latifa/code212-projets@sha256:ceaa03c0f41386fc9ca359a8a8f44cde52220283ec0873528f8eb5856f3c8fa4
+          image: ghcr.io/code-latifa/code212-projets@sha256:93e83c73bc4bb4ad90a2f481c0c4bc30f0ad8f4121903fcb4e1db03a5b628453
           ports:
             - containerPort: 8080
           readinessProbe:
