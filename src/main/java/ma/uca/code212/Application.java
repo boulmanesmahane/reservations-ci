@@ -19,7 +19,7 @@ public final class Application {
         service.reserver("CAM-01", "Equipe demo", debut, debut.plusHours(1));
 
         var serveur = HttpServer.create(new InetSocketAddress(adresse, port), 0);
-        serveur.createContext("/health", exchange -> repondre(exchange, "/health", "ok\n"));
+        serveur.createContext("/health", exchange -> repondre(exchange, "/health", "ok - version 2\n"));
         serveur.createContext("/materiels", exchange -> {
             var catalogue = service.catalogue().entrySet().stream()
                 .sorted(java.util.Map.Entry.comparingByKey())
