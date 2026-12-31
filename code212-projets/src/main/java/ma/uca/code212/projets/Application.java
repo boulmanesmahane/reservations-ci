@@ -18,13 +18,18 @@ public final class Application {
             demo();
             return;
         }
-        var server = start(args.length == 0 ? 8081 : Integer.parseInt(args[0]));
+        int port = args.length == 0 ? 8081 : Integer.parseInt(args[0]);
+        var server = args.length < 2 ? start(port) : start(port, args[1]);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> server.stop(0)));
-        System.out.println("http://127.0.0.1:" + server.getAddress().getPort() + "/health");
+        System.out.println("GET /health sur " + server.getAddress());
     }
 
     static HttpServer start(int port) throws IOException {
-        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+        return start(port, "127.0.0.1");
+    }
+
+    static HttpServer start(int port, String address) throws IOException {
+        var server = HttpServer.create(new InetSocketAddress(address, port), 0);
         server.createContext("/health", request -> {
             try (request) {
                 if (!"/health".equals(request.getRequestURI().getPath())) {

@@ -10,6 +10,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ApplicationTest {
     @Test
+    void defaultsToIpv4Loopback() throws Exception {
+        var server = Application.start(0);
+        try {
+            assertEquals("127.0.0.1", server.getAddress().getAddress().getHostAddress());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void canListenOnAllInterfacesForDocker() throws Exception {
+        var server = Application.start(0, "0.0.0.0");
+        try {
+            org.junit.jupiter.api.Assertions.assertTrue(server.getAddress().getAddress().isAnyLocalAddress());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
     void healthOnlyAcceptsGetOnExactPath() throws Exception {
         var server = Application.start(0);
         try {

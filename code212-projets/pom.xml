@@ -137,6 +137,25 @@
           <archive><manifest><mainClass>ma.uca.code212.projets.Application</mainClass></manifest></archive>
         </configuration>
       </plugin>
+      <plugin>
+        <groupId>org.cyclonedx</groupId>
+        <artifactId>cyclonedx-maven-plugin</artifactId>
+        <version>2.9.3</version>
+        <executions>
+          <execution>
+            <id>application-sbom</id>
+            <phase>verify</phase>
+            <goals><goal>makeBom</goal></goals>
+            <configuration>
+              <schemaVersion>1.6</schemaVersion>
+              <outputFormat>json</outputFormat>
+              <includeTestScope>false</includeTestScope>
+              <includeProvidedScope>false</includeProvidedScope>
+              <includeSystemScope>false</includeSystemScope>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
 </project>
