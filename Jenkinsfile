@@ -79,34 +79,45 @@ pipeline {
             steps {
                 bat '@powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci/Test-ReleaseChecks.ps1'
                 script {
-                    env.OCI_REVISION = powershell(returnStdout: true, script: '''
+                    def preparation = powershell(returnStdout: true, script: '''
                         $ErrorActionPreference = 'Stop'
-                        git.exe rev-parse --verify HEAD
-                        exit $LASTEXITCODE
-                    ''').trim()
+                        $revision = git.exe rev-parse --verify HEAD
+                        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                        if ($revision -isnot [string] -or $revision -cnotmatch '^[0-9a-f]{40}$') {
+                            throw 'SHA Git complet absent ou invalide'
+                        }
+
+                        if ($env:DOCKER_HOST -and !$env:DOCKER_CONTEXT) { $endpoint = $env:DOCKER_HOST }
+                        else {
+                            $endpoint = docker.exe context inspect --format '{{.Endpoints.docker.Host}}'
+                            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                        }
+                        if ($endpoint -isnot [string] -or !$endpoint.Trim() -or $endpoint -match '[\\r\\n]') {
+                            throw 'Endpoint Docker absent ou invalide'
+                        }
+                        $endpoint = $endpoint.Trim()
+                        $env:DOCKER_CONTEXT = $null
+                        $env:DOCKER_HOST = $null
+                        $engine = docker.exe --host $endpoint info --format '{{.ID}}'
+                        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                        if ($engine -isnot [string] -or !$engine.Trim()) { throw 'Identifiant du moteur Docker absent' }
+
+                        $hash = (Get-FileHash -LiteralPath 'target/reservations-1.0.0.jar' -Algorithm SHA256).Hash
+                        if (!$hash -or $hash -notmatch '^[0-9a-f]{64}$') { throw 'SHA-256 du JAR absent ou invalide' }
+                        # Une ligne par valeur, uniquement apres validation des quatre operations.
+                        Write-Output $revision $endpoint $engine.Trim() $hash
+                    ''').readLines()
+                    if (preparation.size() != 4) { error 'Sortie de preparation OCI invalide' }
+                    env.OCI_REVISION = preparation[0]
+                    env.OCI_DOCKER_ENDPOINT = preparation[1]
+                    env.OCI_ENGINE_ID = preparation[2]
+                    env.JAR_SHA256 = preparation[3]
                     if (!(env.OCI_REVISION ==~ /[0-9a-f]{40}/)) {
                         error 'SHA Git complet absent ou invalide'
                     }
                     env.OCI_IMAGE = "${env.IMAGE_REPOSITORY}:${env.OCI_REVISION}"
-                    env.OCI_DOCKER_ENDPOINT = powershell(returnStdout: true, script: '''
-                        if ($env:DOCKER_HOST -and !$env:DOCKER_CONTEXT) { Write-Output $env:DOCKER_HOST }
-                        else {
-                            docker.exe context inspect --format '{{.Endpoints.docker.Host}}'
-                            exit $LASTEXITCODE
-                        }
-                    ''').trim()
                     if (!env.OCI_DOCKER_ENDPOINT) { error 'Endpoint Docker absent' }
-                    env.OCI_ENGINE_ID = powershell(returnStdout: true, script: '''
-                        $env:DOCKER_CONTEXT = $null
-                        $env:DOCKER_HOST = $null
-                        docker.exe --host $env:OCI_DOCKER_ENDPOINT info --format '{{.ID}}'
-                        exit $LASTEXITCODE
-                    ''').trim()
                     if (!env.OCI_ENGINE_ID) { error 'Identifiant du moteur Docker absent' }
-                    env.JAR_SHA256 = powershell(returnStdout: true, script: '''
-                        $ErrorActionPreference = 'Stop'
-                        (Get-FileHash -LiteralPath 'target/reservations-1.0.0.jar' -Algorithm SHA256).Hash
-                    ''').trim()
                     if (!(env.JAR_SHA256 ==~ /[0-9A-Fa-f]{64}/)) {
                         error 'SHA-256 du JAR absent ou invalide'
                     }
