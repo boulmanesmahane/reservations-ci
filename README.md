@@ -128,3 +128,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci/New-ImageSbom.ps1 -Im
 ```
 
 Le script de test accepte un digest identique et exige le rejet d’un digest valide mais différent. Il vérifie aussi qu’un timeout peut être retenté et qu’un refus ne l’est jamais.
+
+## Chantier 06 — Mesurer les livraisons et le pipeline Jenkins
+
+La recette Docker locale après le build #1 donne un délai commit–recette de **148,659 minutes**. Une livraison observée sur 4 827,933 secondes correspond à **17,90 livraisons/jour** après normalisation. Cet échantillon unique ne permet pas de généraliser.
+
+Sur cinq builds par série, le passage de quatre sessions PowerShell de préparation OCI à une seule s’accompagne d’une baisse médiane de **59,67 %** pour cette préparation et de **14,91 %** pour Jenkins. La charge et les durées Maven varient aussi.
+
+[Protocole et limites](CHANTIER-06.md) · [Événements réels](preuves/chantier06/evenements.csv) · [Statistiques](preuves/chantier06/comparaison.csv) · [Graphiques HTML à ouvrir localement](preuves/chantier06/figure91.html)
+
+Depuis la racine, exécuter `python -B ci/reproduire06.py` avec Python 3.11 ou plus récent pour contrôler les calculs et les graphiques hors ligne. Le CSV pédagogique fictif est séparé des mesures réelles.

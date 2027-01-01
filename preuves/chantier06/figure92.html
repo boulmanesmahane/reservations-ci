@@ -1,0 +1,34 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Figure 92</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f8;color:#142e45;
+font:clamp(14px,1.45vw,18px)/1.35 "Segoe UI",sans-serif}
+main{width:95%;max-width:1080px;margin:2vh auto;background:white;border-top:6px solid #087870;
+padding:2vh 3%;box-shadow:0 5px 24px #1734500a}
+header,b{color:#087870;font-weight:650}header{letter-spacing:.06em;font-size:.86em}
+h1{font-size:1.65em;margin:1.5vh 0}aside{background:#fff3dc;color:#814511;
+padding:1.1vh 14px;border-left:4px solid #c97b12}
+table{width:100%;border-collapse:collapse;margin:2vh 0}
+td,th{text-align:left;padding:1vh 10px;border-bottom:1px solid #dde6ea}
+th{background:#143653;color:white;font-size:.9em}td{font-variant-numeric:tabular-nums}
+tr:nth-child(odd){background:#f5f8fa}.ok{color:#06685f;font-weight:650}
+section{background:#e8f6f3;padding:2vh 18px;margin:2vh 0;color:#065f58}
+strong{font-size:1.45em}footer{font-size:.83em;color:#40566c;margin-top:2vh}
+
+    main{font-size:16px}.charts{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+    .line{display:grid;grid-template-columns:2.5em 1fr 6em;gap:.5em;margin:6px 0;align-items:center}
+    .track{background:#edf2f6}.track div{height:14px;background:#087870}span{text-align:right}
+    th,td{font-size:14px;padding:6px}h3{margin:.3em 0}main{margin:1vh auto;padding:1.2vh 2.5%}table{margin:1.2vh 0}td,th{padding:.65vh 6px}h1{font-size:1.4em}aside{padding:.8vh 10px}
+    main{max-width:1160px;padding:1.7vh 2.4%;margin:1vh auto}body{font-size:clamp(13px,1.24vw,17px)}
+    h1{font-size:1.65em;margin:.8vh 0}table{margin:1.1vh 0}th,td{padding:.5vh .55vw}
+    td:not(:first-child),th:not(:first-child){text-align:right}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw;margin:1.6vh 0}
+    article{background:#f0f6f8;padding:1.4vh 1vw;border-radius:6px}i{display:block;height:.7vh;background:#315678;margin:.5vh 0}
+    i.after{background:#087870}small{color:#40566c}section{margin:1.3vh 0;padding:1.3vh 1vw}
+    h2{margin:0 0 1vh;font-size:1em}strong{display:block;color:#087870}aside{margin:1vh 0}footer{margin-top:1vh}
+    </style><main><header>CODE212 &nbsp; / &nbsp; PROJET 02 &nbsp; · &nbsp; CHANTIER 06 &nbsp; · &nbsp; FIGURE 92</header><h1>Du commit à la recette Docker locale</h1><small>Livraison de la révision e801c7f · Jenkins #1 · 31 décembre 2026 · heures UTC</small>
+     <section><b>Commit &nbsp; 19:59:30 &nbsp; → &nbsp; Jenkins SUCCESS &nbsp; → &nbsp; JAR vérifié &nbsp; → &nbsp; Recette &nbsp; 22:28:09.520786</b><br>Déploiement manuel après Jenkins · naima06-recette · /health et /materiels en HTTP 200</section>
+     <div class="grid"><article>Lead Time<strong>148,659 min</strong>8919,520786 s</article><article>Livraisons<strong>1 réussie</strong>0 rollback</article><article>Fréquence normalisée<strong>17,90 / jour</strong>sur 4827,933 s</article><article>Préparation OCI<strong>−59,67 %</strong>4 sessions → 1</article></div>
+     <h2>Fenêtre de livraison · [21:07:41.736240 ; 22:28:09.668884[ UTC</h2>
+     Fréquence = 1 × 86 400 / 4827,932644. Le délai inclut l’attente avant la recette. Un build seul ne compte pas comme livraison.
+     <h1>Optimisation du pipeline</h1>
+     <table><tr><th>Médianes · 5 builds par série</th><th>Avant · e801c7f</th><th>Après · c531285</th><th>Baisse observée</th></tr><tr><td>Jenkins</td><td>89,647 s</td><td>76,282 s</td><td><b>14,91 %</b></td></tr><tr><td>Préparation OCI</td><td>5,034 s</td><td>2,030 s</td><td><b>59,67 %</b></td></tr></table><section>69 tests réussis par build · Pact et intégrité du JAR vérifiés · aucune publication GHCR ni nouvelle recette pendant les deux séries.</section>
+     <aside>Une seule livraison observée, sans extrapolation à l’historique. Séries courtes, SHA distincts et charge non contrôlée. L’effet propre sur la durée totale reste incertain.</aside><footer>Sources · metriques.json · Jenkins #1, #4–6, #9–10 et #12–16 · comparaison.csv · Docker local, sans Kubernetes.</footer></main></html>

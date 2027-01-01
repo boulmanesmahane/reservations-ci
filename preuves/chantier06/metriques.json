@@ -1,0 +1,20 @@
+{
+  "mode": "reel",
+  "start": "2026-12-31T21:07:41.736240+00:00",
+  "end": "2026-12-31T22:28:09.668884+00:00",
+  "revisions": [
+    {
+      "revision": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+      "sha": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+      "commit": "2026-12-31T19:59:30+00:00",
+      "ready": "2026-12-31T22:28:09.520786+00:00",
+      "minutes": 148.65867976666667,
+      "exclusion": null
+    }
+  ],
+  "duplicates": [],
+  "deliveries": 1,
+  "rollbacks": 0,
+  "per_day": 17.895858615048233,
+  "secondes": 8919.520786
+}

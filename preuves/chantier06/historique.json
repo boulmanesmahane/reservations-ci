@@ -1,0 +1,22 @@
+{
+  "base": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+  "collecte_utc": "2026-12-31T20:42:43.841898+00:00",
+  "effectifs": {
+    "git": 35,
+    "jenkins": 6,
+    "recette": 3,
+    "correlation": 9
+  },
+  "git_jenkins": 4,
+  "succes_relies": 1,
+  "statuts": {
+    "FAILURE": 3,
+    "SUCCESS": 2,
+    "ABORTED": 1
+  },
+  "source_rapport_sha256": "2a40fd9b2bdcf2748a061f4aa93e98a6182e58a0a1192e894a3c04772af351df",
+  "diagnostic_1": {
+    "maven_s": 83,
+    "preparation_oci_ms": 6534
+  }
+}

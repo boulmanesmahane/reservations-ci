@@ -1,0 +1,488 @@
+[
+  {
+    "build": 3,
+    "sha": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+    "resultat": "SUCCESS",
+    "debut": "2026-12-31T23:02:05.062+00:00",
+    "fin": "2026-12-31T23:03:45.385+00:00",
+    "duree_ms": 100323,
+    "maven_s": 60.0,
+    "preparation_ms": {
+      "91": 634,
+      "92": 632,
+      "93": 1425,
+      "94": 1004
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "3ead10f3168b2c86dc4e88ad2bc9a83bfafb0237013c0fcf0fdf527a9c4976ce",
+    "image_locale": "sha256:da794803403094deffd2ecebd3890b6a0ffbb9b6fc18aa85d2a99f303a3335b4",
+    "inclus_statistiques": false,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 318,
+      "Checkout": 2828,
+      "Vérification Docker": 3221,
+      "Build et tests": 65454,
+      "Archivage du contrat Pact": 327,
+      "Construction OCI": 16812,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 3900,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  },
+  {
+    "build": 4,
+    "sha": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+    "resultat": "SUCCESS",
+    "debut": "2026-12-31T23:38:08.694+00:00",
+    "fin": "2026-12-31T23:39:52.307+00:00",
+    "duree_ms": 103613,
+    "maven_s": 58.679,
+    "preparation_ms": {
+      "91": 1061,
+      "92": 1001,
+      "93": 4281,
+      "94": 996
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "f1653e2c38e33c93c9efb2999ebc4508c24cc37823cdcb1aee5ef6a75f2d70fa",
+    "image_locale": "sha256:ed313cadb3f741b0b6948eedcb8e1758c3ab63aa63f46420ea5ed67074838ce5",
+    "inclus_statistiques": true,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 275,
+      "Checkout": 2387,
+      "Vérification Docker": 2288,
+      "Build et tests": 64224,
+      "Archivage du contrat Pact": 933,
+      "Construction OCI": 21037,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 3443,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  },
+  {
+    "build": 5,
+    "sha": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+    "resultat": "SUCCESS",
+    "debut": "2026-12-31T23:45:36.775+00:00",
+    "fin": "2026-12-31T23:47:06.621+00:00",
+    "duree_ms": 89846,
+    "maven_s": 56.537,
+    "preparation_ms": {
+      "91": 1041,
+      "92": 1033,
+      "93": 1996,
+      "94": 990
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "f6bc98427bd6fcbbece03b280563665415138b391d5c22ea90f857ed6076655b",
+    "image_locale": "sha256:927589eb8ae67bebc8055fb7a314b9c321d32c6d479292dea9602d7b8ed51579",
+    "inclus_statistiques": true,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 235,
+      "Checkout": 2026,
+      "Vérification Docker": 1836,
+      "Build et tests": 62288,
+      "Archivage du contrat Pact": 441,
+      "Construction OCI": 14412,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 2776,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  },
+  {
+    "build": 6,
+    "sha": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+    "resultat": "SUCCESS",
+    "debut": "2026-12-31T23:51:52.967+00:00",
+    "fin": "2026-12-31T23:53:05.399+00:00",
+    "duree_ms": 72432,
+    "maven_s": 46.152,
+    "preparation_ms": {
+      "91": 623,
+      "92": 608,
+      "93": 1469,
+      "94": 655
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "7e5c4264e93fb5868fc8a0522f84fd894aec25fc16f74709c223e39d0b1def9b",
+    "image_locale": "sha256:f9a3dfb8da6abf84ef65c9cf13305dbea2a5e28c3a4b26140d29225d3600d9ab",
+    "inclus_statistiques": true,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 270,
+      "Checkout": 1895,
+      "Vérification Docker": 2035,
+      "Build et tests": 50878,
+      "Archivage du contrat Pact": 379,
+      "Construction OCI": 10322,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 2073,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  },
+  {
+    "build": 9,
+    "sha": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+    "resultat": "SUCCESS",
+    "debut": "2026-12-31T23:58:42.165+00:00",
+    "fin": "2026-12-31T23:59:56.090+00:00",
+    "duree_ms": 73925,
+    "maven_s": 44.49,
+    "preparation_ms": {
+      "91": 681,
+      "92": 651,
+      "93": 1467,
+      "94": 629
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "0d5da083507030e067039c49591ee6fabc9447b784d2dc9e08377379c1066b01",
+    "image_locale": "sha256:1006e33771b2621203c41caa12f2f8480186f5dfa75fa6acd1785cae0daedaf1",
+    "inclus_statistiques": true,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 245,
+      "Checkout": 2211,
+      "Vérification Docker": 1751,
+      "Build et tests": 49955,
+      "Archivage du contrat Pact": 361,
+      "Construction OCI": 12096,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 2731,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  },
+  {
+    "build": 10,
+    "sha": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+    "resultat": "SUCCESS",
+    "debut": "2027-01-01T00:17:33.493+00:00",
+    "fin": "2027-01-01T00:19:03.140+00:00",
+    "duree_ms": 89647,
+    "maven_s": 56.528,
+    "preparation_ms": {
+      "91": 983,
+      "92": 990,
+      "93": 2065,
+      "94": 996
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "cb560871dd6fdeebea56ad627c9f39a10cec3a71b9b70276bf3ae7c6cf8c379d",
+    "image_locale": "sha256:d6779542049f5996b0abfbf74739d984930207cf2bec175277500156b0d8413b",
+    "inclus_statistiques": true,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 223,
+      "Checkout": 1931,
+      "Vérification Docker": 1804,
+      "Build et tests": 61829,
+      "Archivage du contrat Pact": 606,
+      "Construction OCI": 14155,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 3431,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  },
+  {
+    "build": 11,
+    "sha": "c531285275ebcfc4826b1e0ea980f3f055e75753",
+    "resultat": "SUCCESS",
+    "debut": "2027-01-01T00:33:58.503+00:00",
+    "fin": "2027-01-01T00:35:37.441+00:00",
+    "duree_ms": 98938,
+    "maven_s": 62.0,
+    "preparation_ms": {
+      "91": 2025
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "1ce0d0e6c7193e2102522f53c6b5ebac3823ac5bcc8705dac0cead8c2de96c09",
+    "image_locale": "sha256:43fa2a455ed515711687862b142edbde698445a1ed8153035620cd7ee3e9e493",
+    "inclus_statistiques": false,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 312,
+      "Checkout": 2398,
+      "Vérification Docker": 2080,
+      "Build et tests": 68025,
+      "Archivage du contrat Pact": 460,
+      "Construction OCI": 14079,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 3597,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  },
+  {
+    "build": 12,
+    "sha": "c531285275ebcfc4826b1e0ea980f3f055e75753",
+    "resultat": "SUCCESS",
+    "debut": "2027-01-01T00:38:21.204+00:00",
+    "fin": "2027-01-01T00:39:31.824+00:00",
+    "duree_ms": 70620,
+    "maven_s": 42.839,
+    "preparation_ms": {
+      "91": 2027
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "09b2e2c2482f9caec155b9727682323154306de9403577705d61cb2af4c3889a",
+    "image_locale": "sha256:1178fd726bc59632c1ce8a8d13262f7b4ed041c3187c4424063e9cfdafdb7336",
+    "inclus_statistiques": true,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 236,
+      "Checkout": 1855,
+      "Vérification Docker": 1827,
+      "Build et tests": 48784,
+      "Archivage du contrat Pact": 456,
+      "Construction OCI": 9497,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 2686,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  },
+  {
+    "build": 13,
+    "sha": "c531285275ebcfc4826b1e0ea980f3f055e75753",
+    "resultat": "SUCCESS",
+    "debut": "2027-01-01T00:41:06.313+00:00",
+    "fin": "2027-01-01T00:42:28.861+00:00",
+    "duree_ms": 82548,
+    "maven_s": 47.614,
+    "preparation_ms": {
+      "91": 2041
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "654a4741030f44bd1b6ddcfb05b3d71c8c50c7ca5f7a2711b765b50f9d747111",
+    "image_locale": "sha256:8cca32720ff0c91f36f0bbf9708cf808672fc4506a48db1cbefb83623ea5506a",
+    "inclus_statistiques": true,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 243,
+      "Checkout": 2071,
+      "Vérification Docker": 2604,
+      "Build et tests": 52133,
+      "Archivage du contrat Pact": 335,
+      "Construction OCI": 14705,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 4696,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  },
+  {
+    "build": 14,
+    "sha": "c531285275ebcfc4826b1e0ea980f3f055e75753",
+    "resultat": "SUCCESS",
+    "debut": "2027-01-01T00:43:55.060+00:00",
+    "fin": "2027-01-01T00:45:11.342+00:00",
+    "duree_ms": 76282,
+    "maven_s": 47.667,
+    "preparation_ms": {
+      "91": 2035
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "a2e7a594f239a0436fd8ce5b88ca25d286427dbc0d369ef8d278398de978585e",
+    "image_locale": "sha256:a8f71a36ef25b1f2400e5386b7c2dee094307295ba527e609f0089b30fe2365c",
+    "inclus_statistiques": true,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 279,
+      "Checkout": 2151,
+      "Vérification Docker": 1702,
+      "Build et tests": 51999,
+      "Archivage du contrat Pact": 485,
+      "Construction OCI": 11746,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 2626,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  },
+  {
+    "build": 15,
+    "sha": "c531285275ebcfc4826b1e0ea980f3f055e75753",
+    "resultat": "SUCCESS",
+    "debut": "2027-01-01T00:45:17.788+00:00",
+    "fin": "2027-01-01T00:46:51.478+00:00",
+    "duree_ms": 93690,
+    "maven_s": 66.0,
+    "preparation_ms": {
+      "91": 2009
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "5cf1251890f072207ddfd477215dc52c984ddb5c06991200e07c3c1e5f30562b",
+    "image_locale": "sha256:af6e76062b5f9952152a204ed02c8443f468dfa0047f389b9c9b2715353b3905",
+    "inclus_statistiques": true,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 253,
+      "Checkout": 2204,
+      "Vérification Docker": 1892,
+      "Build et tests": 71796,
+      "Archivage du contrat Pact": 330,
+      "Construction OCI": 9010,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 2662,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  },
+  {
+    "build": 16,
+    "sha": "c531285275ebcfc4826b1e0ea980f3f055e75753",
+    "resultat": "SUCCESS",
+    "debut": "2027-01-01T00:47:34.570+00:00",
+    "fin": "2027-01-01T00:48:50.101+00:00",
+    "duree_ms": 75531,
+    "maven_s": 48.178,
+    "preparation_ms": {
+      "91": 2030
+    },
+    "tests": {
+      "unitaires": 58,
+      "integration": 11
+    },
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 0,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "jar_sha256": "4f3d017c2b6f85171f672ac70b3357fc398377c871112100c821495d274d202a",
+    "image_locale": "sha256:fd0398416a4f11a85134cc365f8a73d544a0014d5bd0fb0071211de714fea452",
+    "inclus_statistiques": true,
+    "pact_sha256": "7f7049b4be52141444d62e1fe02e8069f135f2b09a9c9e2841ff5ad15d3cbe4d",
+    "etapes_ms": {
+      "Declarative: Tool Install": 318,
+      "Checkout": 2343,
+      "Vérification Docker": 1885,
+      "Build et tests": 52300,
+      "Archivage du contrat Pact": 432,
+      "Construction OCI": 9848,
+      "Publication GHCR et preuves OCI": null,
+      "Archivage": 3446,
+      "Approbation": null,
+      "Contrôle du digest avant promotion": null,
+      "Démarrage et vérification": null
+    }
+  }
+]

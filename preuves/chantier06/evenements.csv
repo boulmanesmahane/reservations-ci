@@ -1,0 +1,4 @@
+event_id,mode,revision,commit_sha,event_type,timestamp,job,build,digest,deployment_id
+COMMIT:e801c7fa1405cdaf0528e8440fa7a4a33dfc610c:,reel,e801c7fa1405cdaf0528e8440fa7a4a33dfc610c,e801c7fa1405cdaf0528e8440fa7a4a33dfc610c,COMMIT,2026-12-31T19:59:30+00:00,,,,
+BUILD_SUCCEEDED:e801c7fa1405cdaf0528e8440fa7a4a33dfc610c:,reel,e801c7fa1405cdaf0528e8440fa7a4a33dfc610c,e801c7fa1405cdaf0528e8440fa7a4a33dfc610c,BUILD_SUCCEEDED,2026-12-31T21:22:50.687+00:00,naima-chantier06/feature/naima-chantier05-06,1,,
+DEPLOYMENT_READY:e801c7fa1405cdaf0528e8440fa7a4a33dfc610c:recette-1,reel,e801c7fa1405cdaf0528e8440fa7a4a33dfc610c,e801c7fa1405cdaf0528e8440fa7a4a33dfc610c,DEPLOYMENT_READY,2026-12-31T22:28:09.520786+00:00,naima-chantier06/feature/naima-chantier05-06,1,,recette-1

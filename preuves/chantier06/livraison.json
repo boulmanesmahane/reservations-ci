@@ -1,0 +1,112 @@
+{
+  "build": {
+    "job": "naima-chantier06/feature/naima-chantier05-06",
+    "build": 1,
+    "resultat": "SUCCESS",
+    "debut": "2026-12-31T21:20:38.911+00:00",
+    "fin": "2026-12-31T21:22:50.687+00:00",
+    "duree_ms": 131776,
+    "caches": {
+      "maven": "inconnu",
+      "telechargements_maven": 20,
+      "docker": "réutilisation observée",
+      "couches_cached": 1
+    },
+    "etapes": [
+      {
+        "etape": "Declarative: Tool Install",
+        "ignoree": false,
+        "duree_ms": 452
+      },
+      {
+        "etape": "Checkout",
+        "ignoree": false,
+        "duree_ms": 4617
+      },
+      {
+        "etape": "Vérification Docker",
+        "ignoree": false,
+        "duree_ms": 2943
+      },
+      {
+        "etape": "Build et tests",
+        "ignoree": false,
+        "duree_ms": 88555
+      },
+      {
+        "etape": "Archivage du contrat Pact",
+        "ignoree": false,
+        "duree_ms": 381
+      },
+      {
+        "etape": "Construction OCI",
+        "ignoree": false,
+        "duree_ms": 16915
+      },
+      {
+        "etape": "Publication GHCR et preuves OCI",
+        "ignoree": true,
+        "duree_ms": null
+      },
+      {
+        "etape": "Archivage",
+        "ignoree": false,
+        "duree_ms": 3477
+      },
+      {
+        "etape": "Approbation",
+        "ignoree": true,
+        "duree_ms": null
+      },
+      {
+        "etape": "Contrôle du digest avant promotion",
+        "ignoree": true,
+        "duree_ms": null
+      },
+      {
+        "etape": "Démarrage et vérification",
+        "ignoree": true,
+        "duree_ms": null
+      }
+    ],
+    "sha": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+    "image_locale": "sha256:7d30c38c8c98ab5cdb6f9493148e5e5103a5b55788ccb1990dad9c40ef58b82a",
+    "jar_sha256": "e070242d003f986fd8426d961d6445e320f5440cbabf8308b37290fcc674a4b0",
+    "digest_publie": null
+  },
+  "periode": {
+    "sha": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+    "commit": "2026-12-31T19:59:30+00:00",
+    "entrees_cache_docker_avant": 54,
+    "cache_maven_avant": "inconnu",
+    "debut": "2026-12-31T21:07:41.736240+00:00",
+    "borne_fin": "inspection Docker après les deux HTTP 200",
+    "port": 8083
+  },
+  "recette": {
+    "lancement": "2026-12-31T22:28:05.813245+00:00",
+    "image": "sha256:7d30c38c8c98ab5cdb6f9493148e5e5103a5b55788ccb1990dad9c40ef58b82a",
+    "jar": "e070242d003f986fd8426d961d6445e320f5440cbabf8308b37290fcc674a4b0",
+    "mode": "normal",
+    "sha": "e801c7fa1405cdaf0528e8440fa7a4a33dfc610c",
+    "job": "naima-chantier06/feature/naima-chantier05-06",
+    "build": 1,
+    "ready_utc": "2026-12-31T22:28:09.520786+00:00",
+    "controles": [
+      {
+        "path": "/health",
+        "http": 200,
+        "utc": "2026-12-31T22:28:09.380295+00:00",
+        "contenu_sha256": "63fd8f4f3d909564c2babba6ab0a34c943cb97c4682222be211b8dc62c7ba04e"
+      },
+      {
+        "path": "/materiels",
+        "http": 200,
+        "utc": "2026-12-31T22:28:09.520786+00:00",
+        "contenu_sha256": "2a4a8b34ef4285cec7e2c7b5790c2174adf27e0c0321f0e2060508b35f20c6b8"
+      }
+    ],
+    "fin": "2026-12-31T22:28:09.668884+00:00",
+    "environnement": "recette Docker locale"
+  }
+}
